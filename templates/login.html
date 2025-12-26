@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Face Login</title>
+</head>
+<body>
+
+<h2>Web-Based Facial Authentication</h2>
+
+<!-- buttons row -->
+<button onclick="window.location.href='/register'">Go to Register</button>
+<br><br>
+
+<video id="video" autoplay></video><br>
+
+<button onclick="capture()">Login</button>
+
+<script>
+const video = document.getElementById("video");
+
+// start camera
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => video.srcObject = stream);
+
+function capture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 300;
+  canvas.height = 250;
+
+  canvas.getContext("2d").drawImage(video, 0, 0, 300, 250);
+
+  canvas.toBlob(blob => {
+    let formData = new FormData();
+    formData.append("image", blob, "frame.jpg");
+
+    fetch("/authenticate", { method: "POST", body: formData })
+      .then(res => res.json())
+      .then(data => alert(data.message));
+  }, "image/jpeg");
+}
+</script>
+
+</body>
+</html>
